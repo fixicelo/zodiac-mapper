@@ -1,6 +1,6 @@
 {
   "name": "zodiac-mapper",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Map Western zodiac sign names in 125+ locales (English, 中文, العربية, हिन्दी, Русский — 45+ scripts) to a standardized enum, plus date-range helpers. Zero-dependency TypeScript, cross-checked against Wikidata.",
   "scripts": {
     "build": "tsdown",

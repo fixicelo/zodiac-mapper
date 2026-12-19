@@ -1986,7 +1986,12 @@ export const ZODIAC_PER_LOCALE: Record<string, ZodiacLocaleData> = {
     [ZodiacSign.SCORPIO]: ["Gaawisoo", "Gaawwisoo", "Gaanqabaa"],
     [ZodiacSign.SAGITTARIUS]: ["Fuggisa xiyyaa", "Xiyyaa", "Xiyya"],
     [ZodiacSign.CAPRICORN]: ["Reettii", "Qobolee", "Re'ee"],
-    [ZodiacSign.AQUARIUS]: ["Battuu bisaanii", "Tuuja Baaldii", "Kuroo", "Buusaa"],
+    [ZodiacSign.AQUARIUS]: [
+      "Battuu bisaanii",
+      "Tuuja Baaldii",
+      "Kuroo",
+      "Buusaa",
+    ],
     [ZodiacSign.PISCES]: ["Albaadhessa", "Albaadheesaa", "Qurxummii"],
   },
 };

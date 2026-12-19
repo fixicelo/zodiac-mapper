@@ -1,7 +1,7 @@
 {
   "name": "zodiac-mapper",
   "version": "0.2.1",
-  "description": "A lightweight, zero-dependency TypeScript NPM package that maps zodiac sign names in dozens of languages and regional variants to a standardized zodiac sign enum.",
+  "description": "Map Western zodiac sign names in 125+ locales (English, 中文, العربية, हिन्दी, Русский — 45+ scripts) to a standardized enum, plus date-range helpers. Zero-dependency TypeScript, cross-checked against Wikidata.",
   "scripts": {
     "build": "tsdown",
     "dev": "tsdown --watch",
@@ -29,20 +29,42 @@
   },
   "sideEffects": false,
   "files": [
-    "dist"
+    "dist",
+    "llms.txt",
+    "DATA_SOURCES.md",
+    "CHANGELOG.md"
   ],
   "keywords": [
-    "zodiac-signs",
     "zodiac",
+    "zodiac-signs",
+    "star-signs",
     "sign",
+    "astrology",
+    "horoscope",
+    "western-zodiac",
+    "zodiac-sign-dates",
+    "nlp",
+    "text-matching",
+    "multilingual",
+    "i18n",
+    "internationalization",
+    "localization",
+    "wikidata",
     "星座",
-    "十二星座"
+    "十二星座",
+    "星座查詢",
+    "占星術",
+    "星座占い",
+    "별자리",
+    "знаки зодиака",
+    "أبراج"
   ],
   "author": "fixicelo",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/fixicelo/zodiac-mapper.git"
   },
+  "homepage": "https://github.com/fixicelo/zodiac-mapper#readme",
   "bugs": {
     "url": "https://github.com/fixicelo/zodiac-mapper/issues"
   },

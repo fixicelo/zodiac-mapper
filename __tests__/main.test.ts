@@ -7,6 +7,7 @@ import {
   getZodiacSign,
   ZodiacSign,
 } from "../src/index";
+import { normalizeName } from "../src/utils/normalization";
 
 describe("zodiac-mapper", () => {
   it("should map English names", () => {
@@ -154,5 +155,17 @@ describe("zodiac-mapper", () => {
     expect(getZodiacSign("Pisces", { excludeLocales: ["@@"] })).toBe(
       ZodiacSign.PISCES,
     );
+  });
+});
+
+describe("normalizeName", () => {
+  it("lowercases, strips accents, and trims", () => {
+    expect(normalizeName("  Bélier ")).toBe("belier");
+    expect(normalizeName("GÉMEAUX")).toBe("gemeaux");
+    expect(normalizeName("Löwe")).toBe("lowe");
+  });
+
+  it("guards empty input", () => {
+    expect(normalizeName("")).toBe("");
   });
 });

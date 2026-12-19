@@ -146,8 +146,14 @@ export function getZodiacDateRange(sign: ZodiacSign): ZodiacDateRange {
  * Returns the tropical (Western) zodiac sign for a given calendar date.
  *
  * You can pass either:
- * - a `Date` (uses UTC month/day to avoid local timezone shifts), or
- * - a `{ month, day }` pair.
+ * - a `Date` (uses the **local** month/day of that Date), or
+ * - a `{ month, day }` pair, or
+ * - a `"YYYY-MM-DD"` / `"MM-DD"` string (parsed as a plain calendar date).
+ *
+ * Note: `new Date(y, m, d)` constructs a local date, which is what this
+ * function reads back. If you parse an ISO string yourself, prefer passing
+ * the string form instead: `new Date("2000-03-21")` is UTC midnight and can
+ * shift a day in timezones behind UTC.
  */
 export function getZodiacSignFromDate(
   date: Date | MonthDay | string,
@@ -156,8 +162,8 @@ export function getZodiacSignFromDate(
     typeof date === "string" ? parseMonthDayString(date) : date;
 
   const month =
-    resolved instanceof Date ? resolved.getUTCMonth() + 1 : resolved.month;
-  const day = resolved instanceof Date ? resolved.getUTCDate() : resolved.day;
+    resolved instanceof Date ? resolved.getMonth() + 1 : resolved.month;
+  const day = resolved instanceof Date ? resolved.getDate() : resolved.day;
 
   assertValidMonthDay(month, day);
 

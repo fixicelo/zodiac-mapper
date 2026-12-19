@@ -54,11 +54,10 @@ describe("date-based zodiac", () => {
     );
   });
 
-  it("accepts Date input (using UTC month/day)", () => {
-    expect(getZodiacSignFromDate(new Date("2000-03-21"))).toBe(
-      ZodiacSign.ARIES,
-    );
-    expect(getZodiacSignFromDate(new Date("2000-12-31"))).toBe(
+  it("accepts Date input (using local month/day)", () => {
+    // Locally-constructed dates must work in any timezone.
+    expect(getZodiacSignFromDate(new Date(2000, 2, 21))).toBe(ZodiacSign.ARIES);
+    expect(getZodiacSignFromDate(new Date(2000, 11, 31))).toBe(
       ZodiacSign.CAPRICORN,
     );
   });
@@ -73,5 +72,11 @@ describe("date-based zodiac", () => {
     expect(() => getZodiacSignFromDate({ month: 0, day: 1 })).toThrow();
     expect(() => getZodiacSignFromDate({ month: 13, day: 1 })).toThrow();
     expect(() => getZodiacSignFromDate({ month: 2, day: 30 })).toThrow();
+  });
+
+  it("rejects invalid date strings", () => {
+    expect(() => getZodiacSignFromDate("")).toThrow(RangeError);
+    expect(() => getZodiacSignFromDate("not a date")).toThrow(RangeError);
+    expect(() => getZodiacSignFromDate("21/03")).toThrow(RangeError);
   });
 });

@@ -119,4 +119,28 @@ describe("zodiac-mapper", () => {
     );
     expect(findFirstZodiacInText(text, { excludeLocales: ["ja"] })).toBeNull();
   });
+
+  it("should handle word boundaries in Cyrillic script", () => {
+    // "ракета" (rocket) must NOT match "рак" (Cancer alias).
+    expect(findFirstZodiacInText("ракета")).toBeNull();
+    // "левый" (left) must NOT match "лев" (Leo alias).
+    expect(findFirstZodiacInText("левый")).toBeNull();
+    // Standalone words still match.
+    expect(findFirstZodiacInText("Мой знак — Рак")?.sign).toBe(
+      ZodiacSign.CANCER,
+    );
+  });
+
+  it("should handle word boundaries in Greek script", () => {
+    // "Κριός" embedded in a longer word must not match.
+    expect(findFirstZodiacInText("Κριόςτας")).toBeNull();
+    expect(findFirstZodiacInText("Μάρκος Κριός")?.sign).toBe(ZodiacSign.ARIES);
+  });
+
+  it("should not require boundaries for Han/Kana scripts", () => {
+    // CJK scripts do not separate words with spaces.
+    expect(findFirstZodiacInText("私はおひつじ座です")?.sign).toBe(
+      ZodiacSign.ARIES,
+    );
+  });
 });

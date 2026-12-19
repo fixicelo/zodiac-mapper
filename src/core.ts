@@ -154,8 +154,11 @@ function findZodiacMatchesInText(
     const matchedString = match[0];
     const index = match.index;
 
-    // Check word boundaries for Latin-like matches
-    if (isLatin(matchedString)) {
+    // Check word boundaries for scripts that separate words with spaces
+    // (Latin, Cyrillic, Greek, Arabic, etc.). Scripts without space
+    // separation (Han, Kana, Thai, ...) are exempt: adjacent characters
+    // of the same script are not a boundary violation there.
+    if (needsBoundaryCheck(matchedString)) {
       const charBefore = index > 0 ? text[index - 1] : " ";
       const charAfter =
         index + matchedString.length < text.length
@@ -222,14 +225,27 @@ export function getZodiacNames(sign: ZodiacSign, locale: string): string[] {
   return [];
 }
 
-// Helper to check if a string is Latin-script (approximate)
-function isLatin(str: string): boolean {
-  return /^[a-zA-Z\u00C0-\u00FF]+$/.test(str);
+// Scripts whose writing systems do NOT separate words with spaces.
+// Matches made of these characters are exempt from boundary checking.
+const NO_SPACE_SEPARATION =
+  /\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}|\p{Script=Bopomofo}|\p{Script=Thai}|\p{Script=Lao}|\p{Script=Khmer}|\p{Script=Myanmar}/u;
+
+// Letters, combining marks, digits, and underscore count as word characters
+// for boundary purposes (Unicode-aware, unlike the former ASCII-only check).
+const WORD_CHAR = /[\p{L}\p{M}\p{N}_]/u;
+
+/**
+ * Returns true when the match should be rejected unless it sits on word
+ * boundaries. Space-separating scripts (Latin, Cyrillic, Greek, Arabic,
+ * Hebrew, Hangul, Devanagari, ...) need this check so that e.g. "рак" does
+ * not match inside "ракета"; scripts without space separation are exempt.
+ */
+function needsBoundaryCheck(matched: string): boolean {
+  return !NO_SPACE_SEPARATION.test(matched);
 }
 
-// Helper to check if a char is a word character
 function isWordChar(char: string): boolean {
-  return /[\w\u00C0-\u00FF]/.test(char);
+  return WORD_CHAR.test(char);
 }
 
 function canonicalizeLocale(tag: string): string {

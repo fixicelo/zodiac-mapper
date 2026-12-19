@@ -1,3 +1,4 @@
+import type { ZodiacLocaleData } from "./data/languages";
 import { ZODIAC_PER_LOCALE } from "./data/languages";
 import { normalizeName } from "./utils/normalization";
 import type { ZodiacSign } from "./ZodiacSign";
@@ -23,19 +24,34 @@ const reverseMapCache = new Map<string, Map<string, ZodiacSign>>();
 const searchRegexCache = new Map<string, RegExp>();
 
 /**
+ * A fully resolved locale filter: the data subset plus the cache key shared by
+ * the reverse-map and regex caches. Resolving once up front lets
+ * `createZodiacMatcher` skip repeated locale canonicalization on every call.
+ */
+interface ResolvedLocaleFilter {
+  cacheKey: string;
+  localeData: Record<string, ZodiacLocaleData>;
+}
+
+function resolveLocaleFilter(
+  options?: ZodiacMatcherOptions,
+): ResolvedLocaleFilter {
+  return {
+    cacheKey: getLocaleFilterCacheKey(options),
+    localeData: getLocaleDataForOptions(options),
+  };
+}
+
+/**
  * Builds the reverse map for O(1) lookup.
  * Maps normalized aliases to ZodiacSign.
  */
-function getReverseMap(
-  options?: ZodiacMatcherOptions,
-): Map<string, ZodiacSign> {
-  const cacheKey = getLocaleFilterCacheKey(options);
-  const cached = reverseMapCache.get(cacheKey);
+function getReverseMap(filter: ResolvedLocaleFilter): Map<string, ZodiacSign> {
+  const cached = reverseMapCache.get(filter.cacheKey);
   if (cached) return cached;
 
-  const localeData = getLocaleDataForOptions(options);
   const map = new Map<string, ZodiacSign>();
-  for (const signMap of Object.values(localeData)) {
+  for (const signMap of Object.values(filter.localeData)) {
     for (const [sign, aliases] of Object.entries(signMap)) {
       for (const alias of aliases) {
         const normalized = normalizeName(alias);
@@ -46,7 +62,7 @@ function getReverseMap(
     }
   }
 
-  reverseMapCache.set(cacheKey, map);
+  reverseMapCache.set(filter.cacheKey, map);
   return map;
 }
 
@@ -54,9 +70,8 @@ function getReverseMap(
  * Builds the regex for searching zodiac signs in text.
  * Includes both original and normalized forms to support accent-insensitive matching.
  */
-function getSearchRegex(options?: ZodiacMatcherOptions): RegExp {
-  const cacheKey = getLocaleFilterCacheKey(options);
-  const cached = searchRegexCache.get(cacheKey);
+function getSearchRegex(filter: ResolvedLocaleFilter): RegExp {
+  const cached = searchRegexCache.get(filter.cacheKey);
   if (cached) return cached;
 
   const terms = new Set<string>();
@@ -68,8 +83,7 @@ function getSearchRegex(options?: ZodiacMatcherOptions): RegExp {
     }
   };
 
-  const localeData = getLocaleDataForOptions(options);
-  for (const signMap of Object.values(localeData)) {
+  for (const signMap of Object.values(filter.localeData)) {
     for (const aliases of Object.values(signMap)) {
       addAliases(aliases);
     }
@@ -89,7 +103,7 @@ function getSearchRegex(options?: ZodiacMatcherOptions): RegExp {
   const pattern = escapedTerms.join("|");
   // We use 'i' flag for case insensitivity.
   const regex = new RegExp(pattern, "gi");
-  searchRegexCache.set(cacheKey, regex);
+  searchRegexCache.set(filter.cacheKey, regex);
   return regex;
 }
 
@@ -104,7 +118,7 @@ export function getZodiacSign(
 ): ZodiacSign | null {
   if (!name) return null;
   const normalized = normalizeName(name);
-  const map = getReverseMap(options);
+  const map = getReverseMap(resolveLocaleFilter(options));
   return map.get(normalized) ?? null;
 }
 
@@ -121,10 +135,18 @@ export interface ZodiacMatcher {
 export function createZodiacMatcher(
   options?: ZodiacMatcherOptions,
 ): ZodiacMatcher {
+  // Resolve the locale filter once so repeated calls skip re-canonicalizing,
+  // re-sorting, and re-building the cache key on every invocation.
+  const filter = resolveLocaleFilter(options);
   return {
-    getZodiacSign: (name) => getZodiacSign(name, options),
-    findFirstZodiacInText: (text) => findFirstZodiacInText(text, options),
-    findAllZodiacInText: (text) => findAllZodiacInText(text, options),
+    getZodiacSign: (name) => {
+      if (!name) return null;
+      const normalized = normalizeName(name);
+      return getReverseMap(filter).get(normalized) ?? null;
+    },
+    findFirstZodiacInText: (text) =>
+      findZodiacMatchesInText(text, filter, 1)[0] ?? null,
+    findAllZodiacInText: (text) => findZodiacMatchesInText(text, filter),
   };
 }
 
@@ -141,11 +163,11 @@ export interface ZodiacMatch {
 
 function findZodiacMatchesInText(
   text: string,
-  options: ZodiacMatcherOptions | undefined,
+  filter: ResolvedLocaleFilter,
   limit?: number,
 ): ZodiacMatch[] {
   if (!text) return [];
-  const regex = getSearchRegex(options);
+  const regex = getSearchRegex(filter);
 
   const results: ZodiacMatch[] = [];
   const matches = text.matchAll(regex);
@@ -169,7 +191,8 @@ function findZodiacMatchesInText(
       }
     }
 
-    const sign = getZodiacSign(matchedString, options);
+    const sign =
+      getReverseMap(filter).get(normalizeName(matchedString)) ?? null;
     if (sign) {
       results.push({ sign, match: matchedString, index });
       if (limit !== undefined && results.length >= limit) break;
@@ -188,7 +211,9 @@ export function findFirstZodiacInText(
   text: string,
   options?: ZodiacMatcherOptions,
 ): ZodiacMatch | null {
-  return findZodiacMatchesInText(text, options, 1)[0] ?? null;
+  return (
+    findZodiacMatchesInText(text, resolveLocaleFilter(options), 1)[0] ?? null
+  );
 }
 
 /**
@@ -200,7 +225,7 @@ export function findAllZodiacInText(
   text: string,
   options?: ZodiacMatcherOptions,
 ): ZodiacMatch[] {
-  return findZodiacMatchesInText(text, options);
+  return findZodiacMatchesInText(text, resolveLocaleFilter(options));
 }
 
 /**
@@ -291,7 +316,7 @@ function getLocaleFilterCacheKey(options?: ZodiacMatcherOptions): string {
 
 function getLocaleDataForOptions(
   options?: ZodiacMatcherOptions,
-): Record<string, Record<string, string[]>> {
+): Record<string, ZodiacLocaleData> {
   const allLocaleKeys = Object.keys(ZODIAC_PER_LOCALE);
 
   const includeSet = new Set(normalizeLocaleList(options?.includeLocales));
@@ -315,9 +340,9 @@ function getLocaleDataForOptions(
     if (excludeSet.has(canonKey) || excludeSet.has(baseKey)) chosen.delete(key);
   }
 
-  const result: Record<string, Record<string, string[]>> = {};
+  const result: Record<string, ZodiacLocaleData> = {};
   for (const key of chosen) {
-    result[key] = ZODIAC_PER_LOCALE[key] as unknown as Record<string, string[]>;
+    result[key] = ZODIAC_PER_LOCALE[key];
   }
   return result;
 }

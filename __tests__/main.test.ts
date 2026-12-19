@@ -48,6 +48,10 @@ describe("zodiac-mapper", () => {
   it("should support createZodiacMatcher()", () => {
     const matcher = createZodiacMatcher({ includeLocales: ["ja"] });
     expect(matcher.getZodiacSign("おひつじ座")).toBe(ZodiacSign.ARIES);
+    expect(matcher.findFirstZodiacInText("私はおひつじ座です")?.sign).toBe(
+      ZodiacSign.ARIES,
+    );
+    expect(matcher.findAllZodiacInText("おひつじ座と蠍座")).toHaveLength(2);
   });
 
   it("should support locale include/exclude options", () => {
@@ -141,6 +145,14 @@ describe("zodiac-mapper", () => {
     // CJK scripts do not separate words with spaces.
     expect(findFirstZodiacInText("私はおひつじ座です")?.sign).toBe(
       ZodiacSign.ARIES,
+    );
+  });
+
+  it("should tolerate structurally invalid locale tags", () => {
+    // Falls back to treating the tag as an opaque lowercase key.
+    expect(getZodiacSign("Pisces", { includeLocales: ["@@"] })).toBeNull();
+    expect(getZodiacSign("Pisces", { excludeLocales: ["@@"] })).toBe(
+      ZodiacSign.PISCES,
     );
   });
 });

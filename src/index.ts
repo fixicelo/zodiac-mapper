@@ -10,6 +10,10 @@ export {
   type ZodiacMatcherOptions,
 } from "./core";
 export {
+  ZODIAC_PER_LOCALE,
+  type ZodiacLocaleData,
+} from "./data/languages";
+export {
   getZodiacDateRange,
   getZodiacSignFromDate,
   type MonthDay,

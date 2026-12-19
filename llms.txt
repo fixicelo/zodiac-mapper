@@ -1,0 +1,45 @@
+# zodiac-mapper
+
+> Zero-dependency TypeScript package that maps Western zodiac sign names in 125+ locales (English, 中文, 日本語, العربية, हिन्दी, Русский — 45+ scripts, ~1,500 names) to a standardized `ZodiacSign` enum, plus date-range helpers. ESM + CJS, fully typed, side-effect-free, deterministic. Every locale is cross-checked against Wikidata (CC0).
+
+## When to use
+
+- Detecting zodiac mentions in user text across many languages (chatbots, NLP pipelines).
+- Normalizing localized sign names to one enum for i18n astrology/horoscope apps.
+- Mapping a birth date to its Western/tropical zodiac sign.
+
+## Quick start
+
+```ts
+import { getZodiacSign, findFirstZodiacInText, getZodiacSignFromDate, ZodiacSign } from "zodiac-mapper";
+
+getZodiacSign("Taureau");            // ZodiacSign.TAURUS
+getZodiacSign("牡羊座");              // ZodiacSign.ARIES
+getZodiacSign("未知");                // null
+findFirstZodiacInText("My sign is Löwe"); // { sign: ZodiacSign.LEO, match: "Löwe", index: 11 }
+getZodiacSignFromDate({ month: 3, day: 21 }); // ZodiacSign.ARIES
+```
+
+No install needed while exploring: `import … from "https://esm.sh/zodiac-mapper"`.
+
+## API
+
+- `getZodiacSign(name: string, options?): ZodiacSign | null` — map one name (case/accent-insensitive).
+- `findFirstZodiacInText(text, options?)` / `findAllZodiacInText(text, options?, limit?)` — scan text, return `{ sign, match, index }`.
+- `createZodiacMatcher(options?)` — pre-resolved matcher: `.getZodiacSign`, `.findFirstInText`, `.findAllInText`, `.getSupportedLocales()`. Reuse for hot paths.
+- `getZodiacSignFromDate(date: { month, day } | string | Date): ZodiacSign | null` — local-calendar semantics; prefer `new Date(y, m, d)` or strings, not UTC-parsed Dates.
+- `getZodiacDateRange(sign)` — tropical sign date ranges, `{ start, end, crossesYear }`.
+- `getSupportedLocales(): string[]`, `ZODIAC_PER_LOCALE: Record<locale, Record<sign, string[]>>` — read the full dataset directly.
+- Options: `includeLocales` / `excludeLocales` (BCP-47; `zh-Hant` → `zh`), `includeSymbols` for the ♈ emoji pseudo-locale.
+
+## Semantics worth knowing
+
+- Word boundaries are script-aware: CJK/Thai/Khmer/Lao/Myanmar scripts match without spaces (「今日は獅子座」→ LEO), while Latin/Cyrillic/Greek/Arabic/Hebrew require boundaries (so "ракета" no longer matches Рак).
+- Default matching is permissive across all locales; narrow with `includeLocales` when scanning general text (English aliases like `fish`, `crab`, `twins`, `cancer` can false-positive).
+- `symbols` is a pseudo-locale key, not a BCP-47 tag.
+
+## Data provenance
+
+- [DATA_SOURCES.md](DATA_SOURCES.md) — source hierarchy (Wikidata CC0 → Wikipedia → native horoscope sites; machine translation is draft-only), verification policy, current data status.
+- `scripts/wikidata-audit.mjs` — reproducible audit comparing all shipped names against Wikidata labels/aliases.
+- Full docs: [README.md](README.md) — API examples, locale filtering, 12-sign sample table.

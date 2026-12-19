@@ -19,7 +19,7 @@ No install? Try it right now in a browser or Deno:
 import { getZodiacSign, ZodiacSign } from "https://esm.sh/zodiac-mapper";
 
 getZodiacSign("Taureau"); // ZodiacSign.TAURUS
-getZodiacSign("蟹座");    // ZodiacSign.CANCER
+getZodiacSign("蟹座"); // ZodiacSign.CANCER
 ```
 
 ## 🚀 Features
@@ -96,20 +96,20 @@ findFirstZodiacInText("I am Áries", { excludeLocales: ["pt"] });
 
 Canonical names, straight from the shipped data (each cell also has aliases — English `Aries` also matches `Ram` / `The Ram`, and every sign matches its `♈`-style glyph via the `symbols` pseudo-locale):
 
-| Sign | English | 中文 | 日本語 | العربية | Русский | Español |
-|---|---|---|---|---|---|---|
-| Aries ♈ | Aries | 白羊座 | おひつじ座 | الحمل | Овен | Aries |
-| Taurus ♉ | Taurus | 金牛座 | おうし座 | الثور | Телец | Tauro |
-| Gemini ♊ | Gemini | 双子座 | ふたご座 | الجوزاء | Близнецы | Géminis |
-| Cancer ♋ | Cancer | 巨蟹座 | かに座 | السرطان | Рак | Cáncer |
-| Leo ♌ | Leo | 狮子座 | しし座 | الأسد | Лев | Leo |
-| Virgo ♍ | Virgo | 处女座 | おとめ座 | العذراء | Дева | Virgo |
-| Libra ♎ | Libra | 天秤座 | てんびん座 | الميزان | Весы | Libra |
-| Scorpio ♏ | Scorpio | 天蝎座 | さそり座 | العقرب | Скорпион | Escorpio |
-| Sagittarius ♐ | Sagittarius | 射手座 | いて座 | القوس | Стрелец | Sagitario |
-| Capricorn ♑ | Capricorn | 摩羯座 | やぎ座 | الجدي | Козерог | Capricornio |
-| Aquarius ♒ | Aquarius | 水瓶座 | みずがめ座 | الدلو | Водолей | Acuario |
-| Pisces ♓ | Pisces | 双鱼座 | うお座 | الحوت | Рыбы | Piscis |
+| Sign           | English     | 中文   | 日本語     | العربية | Русский  | Español     |
+| -------------- | ----------- | ------ | ---------- | ------- | -------- | ----------- |
+| Aries ♈       | Aries       | 白羊座 | おひつじ座 | الحمل   | Овен     | Aries       |
+| Taurus ♉      | Taurus      | 金牛座 | おうし座   | الثور   | Телец    | Tauro       |
+| Gemini ♊      | Gemini      | 双子座 | ふたご座   | الجوزاء | Близнецы | Géminis     |
+| Cancer ♋      | Cancer      | 巨蟹座 | かに座     | السرطان | Рак      | Cáncer      |
+| Leo ♌         | Leo         | 狮子座 | しし座     | الأسد    | Лев      | Leo         |
+| Virgo ♍       | Virgo       | 处女座 | おとめ座   | العذراء | Дева     | Virgo       |
+| Libra ♎       | Libra       | 天秤座 | てんびん座 | الميزان | Весы     | Libra       |
+| Scorpio ♏     | Scorpio     | 天蝎座 | さそり座   | العقرب  | Скорпион | Escorpio    |
+| Sagittarius ♐ | Sagittarius | 射手座 | いて座     | القوس   | Стрелец  | Sagitario   |
+| Capricorn ♑   | Capricorn   | 摩羯座 | やぎ座     | الجدي   | Козерог  | Capricornio |
+| Aquarius ♒    | Aquarius    | 水瓶座 | みずがめ座 | الدلو   | Водолей  | Acuario     |
+| Pisces ♓      | Pisces      | 双鱼座 | うお座     | الحوت   | Рыбы     | Piscis      |
 
 Call `getSupportedLocales()` for the full list, or read any locale's raw data via the `ZODIAC_PER_LOCALE` export.
 

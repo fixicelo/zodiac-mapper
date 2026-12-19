@@ -280,7 +280,7 @@ h1 {
   pointer-events: auto;
 }
 
-.clear-btn:hover {
+.cosmic-input:not(:placeholder-shown) + .clear-btn:hover {
   background: rgba(255, 255, 255, 0.1);
   color: white;
 }

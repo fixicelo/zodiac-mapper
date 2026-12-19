@@ -372,15 +372,15 @@ export const ZODIAC_PER_LOCALE: Record<string, ZodiacLocaleData> = {
   // Thai
   th: {
     [ZodiacSign.ARIES]: ["เมษ", "ราศีเมษ", "Mēṣ"],
-    [ZodiacSign.TAURUS]: ["พฤษภ", "ราศีพฤษภ", "Pruks̄ʹp̄h"],
+    [ZodiacSign.TAURUS]: ["พฤษภ", "ราศีพฤษภ"],
     [ZodiacSign.GEMINI]: ["เมถุน", "ราศีเมถุน", "Mithun"],
-    [ZodiacSign.CANCER]: ["กรกฎ", "ราศีกรกฎ", "Krkḍ"],
-    [ZodiacSign.LEO]: ["สิงห์", "ราศีสิงห์", "S̄īngh̄"],
+    [ZodiacSign.CANCER]: ["กรกฎ", "ราศีกรกฎ"],
+    [ZodiacSign.LEO]: ["สิงห์", "ราศีสิงห์"],
     [ZodiacSign.VIRGO]: ["กันย์", "ราศีกันย์", "Kạn"],
     [ZodiacSign.LIBRA]: ["ตุล", "ตุลย์", "ราศีตุล", "Tul"],
-    [ZodiacSign.SCORPIO]: ["พิจิก", "ราศีพิจิก", "Pvc̣hịk"],
-    [ZodiacSign.SAGITTARIUS]: ["ธนู", "ราศีธนู", "Ṭhnu"],
-    [ZodiacSign.CAPRICORN]: ["มังกร", "ราศีมังกร", "Mạngkr"],
+    [ZodiacSign.SCORPIO]: ["พิจิก", "ราศีพิจิก"],
+    [ZodiacSign.SAGITTARIUS]: ["ธนู", "ราศีธนู"],
+    [ZodiacSign.CAPRICORN]: ["มังกร", "ราศีมังกร"],
     [ZodiacSign.AQUARIUS]: ["กุมภ์", "ราศีกุมภ์", "Kùm"],
     [ZodiacSign.PISCES]: ["มีน", "ราศีมีน", "Mīn"],
   },
@@ -1480,20 +1480,6 @@ export const ZODIAC_PER_LOCALE: Record<string, ZodiacLocaleData> = {
     [ZodiacSign.PISCES]: ["Béliq"],
   },
   // Mongolian
-  mn: {
-    [ZodiacSign.ARIES]: ["Ĥoniny ord"],
-    [ZodiacSign.TAURUS]: ["Üĥrijn ord"],
-    [ZodiacSign.GEMINI]: ["Ĥamtatgaĥyn ord"],
-    [ZodiacSign.CANCER]: ["Mälĥijn ord"],
-    [ZodiacSign.LEO]: ["Arslangijn ord"],
-    [ZodiacSign.VIRGO]: ["Oĥiny ord"],
-    [ZodiacSign.LIBRA]: ["Ǧinlüürijn ord"],
-    [ZodiacSign.SCORPIO]: ["Ĥinläncijn ord"],
-    [ZodiacSign.SAGITTARIUS]: ["Numyn ord"],
-    [ZodiacSign.CAPRICORN]: ["Matryn ord"],
-    [ZodiacSign.AQUARIUS]: ["Bumbyn ord"],
-    [ZodiacSign.PISCES]: ["D͡zagasny ord"],
-  },
   // Malagasy
   mg: {
     [ZodiacSign.ARIES]: ["Alahamady"],
